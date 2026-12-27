@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Cierre modular en $\mathbb{F}_{191}[i]$ para $c \ge 3$ en la familia triprima $L = 5^a \cdot 17 \cdot 3761$}}\\[0.35em]
+{\large Teorema \#433 del Índice Maestro de MILO (\path{cierre_c_ge_3_familia_3761_mod191})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 26 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el Bloque Modular~1 del Código~\#5 de MILO (\path{FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque1.lean}, líneas 139--155), el Teorema~\#433 (\path{cierre_c_ge_3_familia_3761_mod191}) cierra incondicionalmente las configuraciones con $c = 3$ y $c = 4$ en la familia triprima $L = 5^a \cdot 17 \cdot 3761$ ($3761 = 25^2 + 56^2 \equiv 1 \pmod 4$ primo) mediante el cuerpo gaussiano inerte $\mathbb{F}_{191}[i]$. El presente artículo desarrolla la geometría exacta de las fases unitarias $h_5 = (15, 106)$, $h_{17} = (179, 95)$ y $h_{3761} = (71, 58)$ en el círculo unitario $S^1(\mathbb{F}_{191})$ y certifica formalmente en Lean~4.36.0 + Mathlib cinco motores estructurales: puente gaussiano exacto desde $(1+2i)^4$, $(1+4i)^4$ y $(25+56i)^4$ hasta las $32$ entradas de \path{fila3761}; orden multiplicativo exacto $16$ de $h_5$ con simetría antipodal universal $h_5^{a+8} = -h_5^a$; levantamiento periódico del cierre a todo exponente natural $a \in \mathbb{N}$; no anulación global y simetría palindrómica exacta de \path{fila3761}; y necesidad constructiva de la hipótesis de índices distintos mediante el testigo en $a = 4$, todo corroborado independientemente en SymPy~1.14.0 sobre las $768$ relaciones sin signo ($0$ compatibles).
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, anillo gaussiano $\mathbb{F}_{191}[i]$, primo $3761$, cierre modular $c \ge 3$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$) permanece abierto desde el siglo~XVIII~\cite{bremner1999,cain2019,romeyamagishi2021,auelsinger2024}. En el proyecto MILO, tras el cierre formal de Nivel~1 ($N_1$) y Nivel~2 ($N_2$), el Código~\#5 aborda familias triprimas de Nivel~3 ($N_3$) de la forma $L = 5^a \cdot 17 \cdot r$ con $r \in \{3761, 7853, 10133\}$.
+
+Para $r = 3761 = 25^2 + 56^2$ y el primo inerte $q = 191 \equiv 3 \pmod 4$, las diferencias de cuadrados de la cuadrícula mágica se proyectan sobre las partes imaginarias de las fases unitarias $h_5^a \cdot h_{17}^{\pm 1} \cdot h_{3761}^{\pm 1} \in S^1(\mathbb{F}_{191})$, recogidas en la tabla \path{fila3761} ($a \in \mathrm{Fin}\,8$, $\mathrm{idx} \in \mathrm{Fin}\,4$). Cuando al menos tres ejes capturados ($c = 3$ o $c = 4$) satisfacen las ecuaciones de acoplamiento con un desplazamiento auxiliar $d \in \mathbb{F}_{191}$, tres valores firmados $v_1, v_2, v_3$ con índices distintos $(i, j, l)$ deben verificar uno de cuatro sistemas lineales. El Teorema~\#433 (\path{cierre_c_ge_3_familia_3761_mod191}, líneas 139--155 de \path{FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque1.lean}) descarta los cuatro sistemas simultáneamente:
+
+\begin{quote}
+\textbf{Teorema \#433 (\path{cierre_c_ge_3_familia_3761_mod191}).} \emph{Para todo $a \in \mathrm{Fin}\,8$, toda terna de índices distintos $i, j, l \in \mathrm{Fin}\,4$, cualesquiera signos $s_1, s_2, s_3 \in \{\pm 1\}$ y todo $d \in \mathbb{F}_{191}$, poniendo $v_1 = s_1 \cdot \mathrm{fila3761}(a, i)$, $v_2 = s_2 \cdot \mathrm{fila3761}(a, j)$ y $v_3 = s_3 \cdot \mathrm{fila3761}(a, l)$, ninguno de los cuatro sistemas}
+\begin{align*}
+  (v_2 = v_1 - d \;\land\; v_3 = v_1 + d), &\qquad (v_2 = d - v_1 \;\land\; v_3 = d + v_1), \\
+  (d = v_2 - v_1 \;\land\; v_3 = v_2 + v_1), &\qquad (v_3 = v_2 - v_1 \;\land\; d = v_2 + v_1)
+\end{align*}
+\emph{admite solución en $\mathbb{F}_{191}$.}
+\end{quote}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Este artículo certifica incondicionalmente el Teorema~\#433 (\path{cierre_c_ge_3_familia_3761_mod191}) y sus cinco motores estructurales, cerrando $c = 3$ y $c = 4$ en la familia $L = 5^a \cdot 17 \cdot 3761$ para todo $a \in \mathbb{N}$. No cierra por sí solo los casos $c \le 2$ de esta familia, no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para centros con $\omega(E) \ge 4$.
+
+\section{Fases unitarias en $\mathbb{F}_{191}[i]$ y generación de \texttt{fila3761}}
+
+Como $191 \equiv 3 \pmod 4$ es primo, $X^2 + 1$ es irreducible sobre $\mathbb{F}_{191}$ y el anillo gaussiano $\mathbb{F}_{191}[i]$ es el cuerpo finito $\mathbb{F}_{191^2}$. Su círculo unitario $S^1(\mathbb{F}_{191}) = \{(u, v) \in \mathbb{F}_{191}^2 : u^2 + v^2 = 1\}$ es cíclico de orden $191 + 1 = 192 = 2^6 \cdot 3$.
+
+Cada primo $p \equiv 1 \pmod 4$ con representación gaussiana $p = x^2 + y^2$ define la fase normalizada $h_p = (x + yi)^4 / p^2 \in S^1(\mathbb{F}_{191})$. Para los tres primos de la familia $L = 5^a \cdot 17 \cdot 3761$:
+\begin{itemize}
+  \item $5 = 1^2 + 2^2$: $h_5 = (15, 106)$, verificando $(15, 106) \cdot (25, 0) = (1, 2)^4$ en $\mathbb{F}_{191}[i]$ y $15^2 + 106^2 \equiv 1 \pmod{191}$. Su orden exacto en $S^1(\mathbb{F}_{191})$ es $16$, con $h_5^8 = (-1, 0)$ y $h_5^{16} = (1, 0)$.
+  \item $17 = 1^2 + 4^2$: $h_{17} = (179, 95)$, verificando $(179, 95) \cdot (289, 0) = (1, 4)^4$ y $179^2 + 95^2 \equiv 1 \pmod{191}$.
+  \item $3761 = 25^2 + 56^2$: $h_{3761} = (71, 58)$, verificando $(71, 58) \cdot (3761^2, 0) = (25, 56)^4$ y $71^2 + 58^2 \equiv 1 \pmod{191}$.
+\end{itemize}
+Para cada $a \in \{0, \dots, 7\}$, los cuatro productos $h_5^a \cdot h_{17}^{\sigma_1} \cdot h_{3761}^{\sigma_2}$ ($\sigma_1, \sigma_2 \in \{+1, -1\}$, donde $z^{-1} = \bar{z}$) tienen partes imaginarias exactas dadas en la Tabla~1.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|r|r|r|r|r|l|}
+\hline
+$a \bmod 8$ & $\mathrm{idx} = 0$ & $\mathrm{idx} = 1$ & $\mathrm{idx} = 2$ & $\mathrm{idx} = 3$ & Estructura de simetría en $\mathbb{F}_{191}$ \\
+\hline
+$0$ & $128$ & $183$ & $8$ & $63$ & Antipodal: $128 + 63 = 191$, $183 + 8 = 191$ \\
+$1$ & $59$ & $84$ & $133$ & $39$ & Inverso palindrómico de $a = 7$ \\
+$2$ & $114$ & $45$ & $162$ & $152$ & Inverso palindrómico de $a = 6$ \\
+$3$ & $114$ & $120$ & $143$ & $128$ & Inverso palindrómico de $a = 5$ \\
+$4$ & $59$ & $117$ & $117$ & $59$ & Autopalindrómica (testigo Motor 5) \\
+$5$ & $128$ & $143$ & $120$ & $114$ & Inverso palindrómico de $a = 3$ \\
+$6$ & $152$ & $162$ & $45$ & $114$ & Inverso palindrómico de $a = 2$ \\
+$7$ & $39$ & $133$ & $84$ & $59$ & Inverso palindrómico de $a = 1$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Tabla completa \path{fila3761} de las $32$ partes imaginarias en $\mathbb{F}_{191}$ (todas no nulas).}
+\end{center}
+
+\section{Eliminación de $d$, las $768$ relaciones y motores estructurales}
+
+En cualquiera de los cuatro sistemas del Teorema~\#433, la variable auxiliar $d \in \mathbb{F}_{191}$ se elimina inmediatamente por suma o resta:
+\begin{align*}
+  (v_2 = v_1 - d \;\land\; v_3 = v_1 + d) &\implies v_2 + v_3 = 2 v_1, \\
+  (v_2 = d - v_1 \;\land\; v_3 = d + v_1) &\implies v_3 - v_2 = 2 v_1, \\
+  (d = v_2 - v_1 \;\land\; v_3 = v_2 + v_1) &\implies v_3 = v_2 + v_1, \\
+  (v_3 = v_2 - v_1 \;\land\; d = v_2 + v_1) &\implies v_3 = v_2 - v_1.
+\end{align*}
+El lema privado \path{sin_rel_3761} certifica que ninguna de estas cuatro ecuaciones lineales tiene solución para ningún $a \in \mathrm{Fin}\,8$, ninguna de las $24$ ternas ordenadas de índices distintos $(i, j, l)$ y ninguna de las $8$ combinaciones de signos $(s_1, s_2, s_3)$ ($8 \times 24 \times 8 = 1\,536$ ternas firmadas, equivalentes módulo signo global a $768$ relaciones sin signo).
+
+El objetivo Lake \path{Teorema433CierreCGe3Familia3761Mod191Verificado.lean} importa el extracto puro y certifica cinco motores estructurales:
+\begin{enumerate}
+  \item \textbf{Motor 1 (\path{puente_gaussiano_y_tabla_3761_433}):} Certifica la primalidad de $3761$ y $191$, la normalización exacta de las tres cuartas potencias en $\mathbb{F}_{191}[i]$, la norma unitaria y la igualdad exacta de las $32$ entradas de \path{fila3761}.
+  \item \textbf{Motor 2 (\path{orden_16_y_simetria_antipodal_h5_433}):} Prueba que $\operatorname{ord}(h_5) = 16$ en $S^1(\mathbb{F}_{191})$ con $h_5^8 = (-1, 0)$ y la ley antipodal universal $h_5^{a + 8} = -h_5^a$ para todo $a \in \mathbb{N}$.
+  \item \textbf{Motor 3 (\path{extension_periodica_todo_a_433}):} Levanta incondicionalmente el Teorema~\#433 desde $a \in \mathrm{Fin}\,8$ a todo $a \in \mathbb{N}$ (puesto que el signo $(-1)^{\lfloor a / 8 \rfloor}$ queda absorbido en los signos arbitrarios $(s_1, s_2, s_3)$).
+  \item \textbf{Motor 4 (\path{simetria_palindromica_y_no_anulacion_433}):} Certifica la no anulación de las $32$ entradas, la reflexión antipodal en $a = 0$ y la simetría palindrómica exacta para $1 \le a \le 7$.
+  \item \textbf{Motor 5 (\path{necesidad_indices_distintos_433}):} Exhibe el testigo $a = 4$, $i = l = 0$, $j = 3$ ($\mathrm{fila3761}(4, 0) = \mathrm{fila3761}(4, 3) = 59$, $d = 0$), demostrando que la condición de índices distintos es indispensable.
+\end{enumerate}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La compilación formal se ejecutó en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) con Lean~4.36.0 + Mathlib, obteniendo \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, con $0$ errores, $0$ advertencias, $0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide} y exclusivamente axiomas estándar. La verificación simbólica independiente en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_433_sympy.py}) devolvió \path{ALL_OK}.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{5.2cm}|p{5.2cm}|p{4.4cm}|}
+\hline
+Declaración en Lean 4 & Contenido matemático certificado & Axiomas (\path{#print axioms}) \\
+\hline
+\path{cierre_c_ge_3_familia_3761_mod191} & Teorema~\#433: cierre de $c = 3, 4$ ($768$ relaciones, $0$ compatibles) & \path{[propext, Quot.sound]} \\
+\path{puente_gaussiano_y_tabla_3761_433} & Puente $\mathbb{F}_{191}[i]$ y generación exacta de las $32$ entradas & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{orden_16_y_simetria_antipodal_h5_433} & Orden exacto $16$ de $h_5$ y ley antipodal $h_5^{a+8} = -h_5^a$ & \path{[propext, Quot.sound]} \\
+\path{extension_periodica_todo_a_433} & Levantamiento periódico del cierre a todo $a \in \mathbb{N}$ & \path{[propext, Quot.sound]} \\
+\path{simetria_palindromica_y_no_anulacion_433} & No anulación global y simetrías de \path{fila3761} & \path{[propext, Quot.sound]} \\
+\path{necesidad_indices_distintos_433} & Testigo en $a = 4$ ($59 = 59$, $d = 0$) de necesidad de índices distintos & \path{[propext, Quot.sound]} \\
+\path{teorema_433_maestro} & Teorema Maestro unificado del paquete \#433 & \path{[propext, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia entre las declaraciones verificadas en Lean~4.36.0 + Mathlib y sus axiomas.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} T. Cain, \emph{Magic squares of squares}, notas técnicas y resultados de congruencias para cuadrados mágicos $3 \times 3$, 2019.
+\bibitem{romeyamagishi2021} N. Rome y S. Yamagishi, \emph{On the existence of a magic square of squares}, 2021.
+\bibitem{auelsinger2024} A. Auel y M. Singer, \emph{Rational points on varieties of magic squares of squares}, 2024.
+\bibitem{milo_fuente} G. A. Rojas Avilés (MILO), \path{FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque1.lean}, líneas 139--155 (Código~\#5, Teorema~\#433 \path{cierre_c_ge_3_familia_3761_mod191}), Honda, Tolima, Colombia, 2026.
+\bibitem{milo_demo} G. A. Rojas Avilés (MILO), \emph{Demostración completa del Teorema \#433 (\path{cierre_c_ge_3_familia_3761_mod191})}, documento adjunto \path{Demostracion_Completa_Teorema_433.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

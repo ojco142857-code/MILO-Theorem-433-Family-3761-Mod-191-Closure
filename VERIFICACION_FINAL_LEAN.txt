@@ -1,0 +1,72 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #433 de MILO (cierre_c_ge_3_familia_3761_mod191)
+================================================================================
+
+Fecha local (Honda, Tolima, Colombia): 2026-12-26 20:06:16
+Paquete: 109_Teorema_433_Cierre_C_Ge_3_Familia_3761_Mod191
+Fuente oficial en MILO: FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque1.lean (lineas 139-155)
+Seccion: Codigo #5 (Bloque Modular 1, familia L = 5^a * 17 * 3761 en ZMod 191)
+Entorno: Lean 4.36.0 (v4.36.0) + Mathlib, compilacion en serie
+Configuracion de recursos: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+1. COMPILACION FORMAL EN LEAN 4.36.0 + MATHLIB
+--------------------------------------------------------------------------------
+Archivo 1 (extracto puro): Teorema433CierreCGe3Familia3761Mod191.lean
+  EXIT_CODE_1: 0
+  Axiomas (#print axioms):
+    - MILO.Codigo05.Bloque1.cierre_c_ge_3_familia_3761_mod191:
+      [propext, Quot.sound]
+
+Archivo 2 (objetivo Lake verificado): Teorema433CierreCGe3Familia3761Mod191Verificado.lean
+  EXIT_CODE_2: 0
+  Axiomas (#print axioms):
+    - MILO.Codigo05.Bloque1.cierre_c_ge_3_familia_3761_mod191:
+      [propext, Quot.sound]
+    - MILO.Teorema433Verificado.puente_gaussiano_y_tabla_3761_433:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema433Verificado.orden_16_y_simetria_antipodal_h5_433:
+      [propext, Quot.sound]
+    - MILO.Teorema433Verificado.extension_periodica_todo_a_433:
+      [propext, Quot.sound]
+    - MILO.Teorema433Verificado.simetria_palindromica_y_no_anulacion_433:
+      [propext, Quot.sound]
+    - MILO.Teorema433Verificado.necesidad_indices_distintos_433:
+      [propext, Quot.sound]
+    - MILO.Teorema433Verificado.teorema_433_maestro:
+      [propext, Quot.sound]
+
+Auditoria de limpieza formal:
+  - Errores de compilacion: 0
+  - Advertencias: 0
+  - sorry: 0
+  - sorryAx: 0
+  - native_decide: 0
+  - Axiomas no estandar: 0
+  - Procesos Lean activos al finalizar: LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+2. VERIFICACION SIMBOLICA INDEPENDIENTE EN SYMPY 1.14.0
+--------------------------------------------------------------------------------
+Script: PRUEBAS/verificar_teorema_433_sympy.py
+Resultado: ALL_OK
+Comprobaciones verificadas en aritmetica exacta:
+  - Primalidad de 3761 = 25^2 + 56^2 y 191 = 3 (mod 4).
+  - Fases unitarias normalizadas en F_191[i]: h5 = (15, 106), h17 = (179, 95),
+    h3761 = (71, 58), con orden exacto ord(h5) = 16 y h5^8 = (-1, 0).
+  - Generacion exacta de las 8 x 4 = 32 entradas de fila3761, todas no nulas,
+    con simetria antipodal en a = 0 y simetria palindromica para 1 <= a <= 7.
+  - Verificacion exhaustiva de las 1536 ternas firmadas x 4 relaciones = 6144
+    comprobaciones (768 relaciones sin signo): 0 compatibles.
+  - Testigo de necesidad de indices distintos en a = 4 (fila3761 4 0 = fila3761 4 3 = 59).
+
+--------------------------------------------------------------------------------
+3. ALCANCE HONESTO
+--------------------------------------------------------------------------------
+Certifica incondicionalmente el Teorema #433 (cierre_c_ge_3_familia_3761_mod191),
+sus cinco motores estructurales y el Teorema Maestro del paquete sobre F_191[i].
+Cierra los casos c = 3 y c = 4 en la familia L = 5^a * 17 * 3761; no cierra por
+si solo c <= 2 de esa familia, no cierra globalmente Nivel 3 (N3) ni resuelve
+el problema 9/9 estrictamente positivo para omega(E) >= 4.
+================================================================================

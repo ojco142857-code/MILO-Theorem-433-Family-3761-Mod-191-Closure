@@ -1,0 +1,15 @@
+=== COMPILACION LEAN 4.36.0 + MATHLIB (EN SERIE, -j 1, LEAN_NUM_THREADS=1) ===
+FECHA: 2026-12-26 20:06:16
+--- Teorema433CierreCGe3Familia3761Mod191.lean ---
+'MILO.Codigo05.Bloque1.cierre_c_ge_3_familia_3761_mod191' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_1: 0
+--- Teorema433CierreCGe3Familia3761Mod191Verificado.lean ---
+'MILO.Codigo05.Bloque1.cierre_c_ge_3_familia_3761_mod191' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema433Verificado.puente_gaussiano_y_tabla_3761_433' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema433Verificado.orden_16_y_simetria_antipodal_h5_433' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema433Verificado.extension_periodica_todo_a_433' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema433Verificado.simetria_palindromica_y_no_anulacion_433' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema433Verificado.necesidad_indices_distintos_433' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema433Verificado.teorema_433_maestro' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

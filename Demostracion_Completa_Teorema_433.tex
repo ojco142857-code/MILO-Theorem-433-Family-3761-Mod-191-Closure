@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Demostración completa del Teorema \#433 (\path{cierre_c_ge_3_familia_3761_mod191}): cierre $c \ge 3$ en $\mathbb{F}_{191}[i]$}}\\[0.4em]
+{\large Verificación paso a paso en aritmética exacta, SymPy~1.14.0 y Lean~4.36.0 + Mathlib}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 26 de diciembre de 2026}
+\end{center}
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, autocontenida y sin omisiones del \textbf{Teorema~\#433} del Índice Maestro de MILO (\path{cierre_c_ge_3_familia_3761_mod191}, procedente de \path{FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque1.lean}, Código~\#5, líneas 139--155). Además, se demuestran los cinco motores estructurales certificados en el objetivo Lake del paquete (\path{Teorema433CierreCGe3Familia3761Mod191Verificado.lean}).
+
+En el programa MILO sobre el cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$), el Bloque Modular~1 del Código~\#5 estudia la familia triprima $L = 5^a \cdot 17 \cdot 3761$ en Nivel~3 ($N_3$) sobre el cuerpo gaussiano $\mathbb{F}_{191}[i]$.
+
+\noindent\textbf{Enunciado completo del Teorema \#433 (\path{cierre_c_ge_3_familia_3761_mod191}).}
+\emph{Sean $a \in \mathrm{Fin}\,8$, $i, j, l \in \mathrm{Fin}\,4$ distintos dos a dos ($i \neq j$, $i \neq l$, $j \neq l$), $s_1, s_2, s_3 \in \{\mathrm{true}, \mathrm{false}\}$ y $d \in \mathbb{F}_{191}$. Definiendo $v_1 = \varepsilon(s_1)\,\mathrm{fila3761}(a, i)$, $v_2 = \varepsilon(s_2)\,\mathrm{fila3761}(a, j)$ y $v_3 = \varepsilon(s_3)\,\mathrm{fila3761}(a, l)$ con $\varepsilon(\mathrm{true}) = 1$, $\varepsilon(\mathrm{false}) = -1$, se cumple:}
+\begin{align*}
+  &\neg (v_2 = v_1 - d \;\land\; v_3 = v_1 + d) \;\land\;
+   \neg (v_2 = d - v_1 \;\land\; v_3 = d + v_1) \;\land \\
+  &\neg (d = v_2 - v_1 \;\land\; v_3 = v_2 + v_1) \;\land\;
+   \neg (v_3 = v_2 - v_1 \;\land\; d = v_2 + v_1).
+\end{align*}
+
+\medskip
+\noindent\textbf{Motores estructurales demostrados:} (1) puente gaussiano exacto y generación de las $32$ entradas de \path{fila3761}; (2) orden exacto $16$ de $h_5$ y ley antipodal universal $h_5^{a+8} = -h_5^a$; (3) extensión periódica a todo $a \in \mathbb{N}$; (4) no anulación global y simetrías antipodal y palindrómica; y (5) necesidad constructiva de índices distintos en $a = 4$.
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Esta demostración cierra incondicionalmente el Teorema~\#433 y sus cinco motores, cerrando $c = 3$ y $c = 4$ en $L = 5^a \cdot 17 \cdot 3761$ para todo $a \in \mathbb{N}$. No cierra por sí sola $c \le 2$ en esta familia, no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Paso 1: Aritmética del cuerpo $\mathbb{F}_{191}[i]$ y puente gaussiano (Motor 1)}
+
+Dado que $191$ es primo y $191 \equiv 3 \pmod 4$, el elemento $-1$ no es residuo cuadrático módulo $191$, de modo que el anillo cociente $\mathrm{GZ}(191) = \mathbb{F}_{191} \times \mathbb{F}_{191}$ dotado del producto
+\[
+  \mathrm{gm}((x_1, y_1), (x_2, y_2)) = (x_1 x_2 - y_1 y_2,\; x_1 y_2 + y_1 x_2)
+\]
+es un cuerpo finito de $191^2 = 36\,481$ elementos isomorfo a $\mathbb{F}_{191}[i]$, con conjugación $\overline{(x, y)} = (x, -y)$ y norma $N(x, y) = x^2 + y^2 \in \mathbb{F}_{191}$. La multiplicación $\mathrm{gm}$ es asociativa y conmutativa, con identidad $(1, 0)$ y antípoda $(-1, 0)$ tal que $\mathrm{gm}((-1, 0), (x, y)) = (-x, -y)$.
+
+Calculamos explícitamente las cuartas potencias en $\mathbb{F}_{191}[i]$ de los tres primos gaussianos:
+\begin{enumerate}
+  \item \textbf{Primo $5 = 1^2 + 2^2$:} $(1, 2)^2 = (-3, 4)$, luego $(1, 2)^4 = (9 - 16, -24) = (-7, -24) \equiv (184, 167) \pmod{191}$. Verificamos:
+  \[
+    25 \cdot 15 = 375 = 191 + 184 \equiv 184, \qquad 25 \cdot 106 = 2\,650 = 13 \cdot 191 + 167 \equiv 167 \pmod{191},
+  \]
+  luego $h_5 \cdot (25, 0) = (1, 2)^4$ con $h_5 = (15, 106)$ y $15^2 + 106^2 = 11\,461 = 60 \cdot 191 + 1 \equiv 1 \pmod{191}$.
+  \item \textbf{Primo $17 = 1^2 + 4^2$:} $(1, 4)^2 = (-15, 8)$, luego $(1, 4)^4 = (161, -240) \equiv (161, 142) \pmod{191}$. Como $289 \equiv 98 \pmod{191}$:
+  \begin{align*}
+    98 \cdot 179 &= 17\,542 = 91 \cdot 191 + 161 \equiv 161 \pmod{191}, \\
+    98 \cdot 95 &= 9\,310 = 48 \cdot 191 + 142 \equiv 142 \pmod{191},
+  \end{align*}
+  luego $h_{17} \cdot (289, 0) = (1, 4)^4$ con $h_{17} = (179, 95)$ y $179^2 + 95^2 = 41\,066 = 215 \cdot 191 + 1 \equiv 1 \pmod{191}$.
+  \item \textbf{Primo $3761 = 25^2 + 56^2$:} $(25, 56)^2 = (625 - 3\,136, 2\,800) = (-2\,511, 2\,800) \equiv (163, 126) \pmod{191}$, y $(163, 126)^2 = (10\,693, 41\,076) \equiv (188, 11) \pmod{191}$. Como $3761 = 19 \cdot 191 + 132 \equiv 132 \pmod{191}$ y $132^2 = 17\,424 = 91 \cdot 191 + 43 \equiv 43 \pmod{191}$:
+  \[
+    43 \cdot 71 = 3\,053 = 15 \cdot 191 + 188 \equiv 188, \qquad 43 \cdot 58 = 2\,494 = 13 \cdot 191 + 11 \equiv 11 \pmod{191},
+  \]
+  confirmando $h_{3761} \cdot (3761^2, 0) = (25, 56)^4$ con $h_{3761} = (71, 58)$ y $71^2 + 58^2 = 8\,405 = 44 \cdot 191 + 1 \equiv 1 \pmod{191}$.
+\end{enumerate}
+
+Los cuatro productos base $w_{\mathrm{idx}} = u \cdot v \in S^1(\mathbb{F}_{191})$ con $u \in \{h_{17}, \overline{h_{17}}\}$ y $v \in \{h_{3761}, \overline{h_{3761}}\}$ se evalúan explícitamente en $\mathbb{F}_{191}[i]$ como sigue:
+\begin{align*}
+  w_0 &= h_{17} \cdot h_{3761} = (179, 95) \cdot (71, 58) \equiv (132, 128) \pmod{191}, \\
+  w_1 &= h_{17} \cdot \overline{h_{3761}} = (179, 95) \cdot (71, 133) \equiv (74, 183) \pmod{191}, \\
+  w_2 &= \overline{h_{17}} \cdot h_{3761} = (179, 96) \cdot (71, 58) \equiv (74, 8) \pmod{191}, \\
+  w_3 &= \overline{h_{17}} \cdot \overline{h_{3761}} = (179, 96) \cdot (71, 133) \equiv (132, 63) \pmod{191}.
+\end{align*}
+Obsérvese que $w_3 = \overline{w_0}$ y $w_2 = \overline{w_1}$, todos de norma unitaria ($132^2 + 128^2 = 33\,808 = 177 \cdot 191 + 1 \equiv 1$ y $74^2 + 8^2 = 5\,540 = 29 \cdot 191 + 1 \equiv 1 \pmod{191}$). Multiplicando $h_5^a$ por $w_{\mathrm{idx}}$ y tomando la segunda coordenada se generan las $32$ entradas exactas de \path{fila3761} (Tabla~2), demostrando el Motor~1 (\path{puente_gaussiano_y_tabla_3761_433}).
+
+\section{Paso 2: Órbita de orden $16$ de $h_5$ y simetría antipodal (Motor 2)}
+
+Las primeras ocho potencias de $h_5 = (15, 106)$ en $S^1(\mathbb{F}_{191})$ son (Tabla~1):
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|r|c|c|l|}
+\hline
+$k$ & $h_5^k \pmod{191}$ & $x^2 + y^2 \bmod 191$ & Observación en $S^1(\mathbb{F}_{191})$ \\
+\hline
+$0$ & $(1, 0)$ & $1$ & Identidad $+1$ \\
+$1$ & $(15, 106)$ & $1$ & Generador $h_5$ \\
+$2$ & $(67, 124)$ & $1$ & $h_5^2$ (orden $8$) \\
+$3$ & $(85, 176)$ & $1$ & $h_5^3$ \\
+$4$ & $(0, 190)$ & $1$ & Polo $-i$ (orden $4$) \\
+$5$ & $(106, 176)$ & $1$ & $-i \cdot h_5$ \\
+$6$ & $(124, 124)$ & $1$ & $-i \cdot h_5^2$ \\
+$7$ & $(176, 106)$ & $1$ & $-i \cdot h_5^3$ \\
+$8$ & $(190, 0)$ & $1$ & Antípoda $-1$ (orden $2$) \\
+\hline
+\end{tabular}
+}
+\tablacaption{Primeras nueve potencias de $h_5 = (15, 106)$ en $S^1(\mathbb{F}_{191})$, confirmando $\operatorname{ord}(h_5) = 16$.}
+\end{center}
+
+Como $h_5^4 = (0, -1) = -i$, se obtiene inmediatamente $h_5^8 = (-i)^2 = (-1, 0)$ y $h_5^{16} = (-1)^2 = (1, 0)$. El único divisor propio maximal de $16$ es $8$, y $h_5^8 = (-1, 0) \neq (1, 0)$, por lo que $\operatorname{ord}(h_5) = 16$ exactamente.
+
+Para levantar la propiedad a todo $a \in \mathbb{N}$, demostramos por inducción sobre $n \in \mathbb{N}$ la ley exponencial $\mathrm{gpow}(z, m + n) = \mathrm{gm}(\mathrm{gpow}(z, m), \mathrm{gpow}(z, n))$ (\path{gpow_add}):
+\begin{itemize}
+  \item \emph{Base $n = 0$:} $\mathrm{gpow}(z, m + 0) = \mathrm{gpow}(z, m) = \mathrm{gm}\bigl(\mathrm{gpow}(z, m), (1, 0)\bigr)$, que coincide con $\mathrm{gm}\bigl(\mathrm{gpow}(z, m), \mathrm{gpow}(z, 0)\bigr)$.
+  \item \emph{Paso inductivo $n \to n + 1$:} usando la asociatividad de $\mathrm{gm}$ (\path{gm_assoc}),
+  \begin{align*}
+    \mathrm{gpow}(z, m + n + 1) &= \mathrm{gm}\bigl(\mathrm{gpow}(z, m + n), z\bigr) \\
+      &= \mathrm{gm}\bigl(\mathrm{gm}(\mathrm{gpow}(z, m), \mathrm{gpow}(z, n)), z\bigr) \\
+      &= \mathrm{gm}\bigl(\mathrm{gpow}(z, m), \mathrm{gpow}(z, n + 1)\bigr).
+  \end{align*}
+\end{itemize}
+Aplicando esta ley con $m = 8$ y $n = a$ se obtiene para todo $a \in \mathbb{N}$:
+\[
+  h_5^{a + 8} = h_5^{8 + a} = \mathrm{gm}(h_5^8, h_5^a) = \mathrm{gm}((-1, 0), h_5^a) = -h_5^a,
+\]
+lo que demuestra completamente el Motor~2 (\path{orden_16_y_simetria_antipodal_h5_433}).
+
+\section{Paso 3: Demostración del Teorema \#433 y extensión a todo $a \in \mathbb{N}$ (Motor 3)}
+
+Fijados $a \in \mathrm{Fin}\,8$, tres índices distintos $i, j, l \in \mathrm{Fin}\,4$, signos $s_1, s_2, s_3$ y cualquier $d \in \mathbb{F}_{191}$, supongamos que se cumple alguno de los cuatro sistemas del Teorema~\#433:
+\begin{enumerate}
+  \item Si $v_2 = v_1 - d$ y $v_3 = v_1 + d$, sumando ambas ecuaciones en $\mathbb{F}_{191}$ se cancela $d$: $v_2 + v_3 = 2 v_1$.
+  \item Si $v_2 = d - v_1$ y $v_3 = d + v_1$, restando la primera de la segunda se cancela $d$: $v_3 - v_2 = 2 v_1$.
+  \item Si $d = v_2 - v_1$ y $v_3 = v_2 + v_1$, la segunda ecuación da directamente $v_3 = v_2 + v_1$.
+  \item Si $v_3 = v_2 - v_1$ y $d = v_2 + v_1$, la primera ecuación da directamente $v_3 = v_2 - v_1$.
+\end{enumerate}
+En los cuatro casos se llega a una contradicción con \path{sin_rel_3761}, que certifica en $\mathbb{F}_{191}$ la no existencia de soluciones en las $8 \times 24 \times 8 = 1\,536$ ternas firmadas ($6\,144$ comprobaciones individuales, equivalentes a $768$ relaciones sin signo) sobre las $32$ entradas de la Tabla~2.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|r|r|r|r|r|l|}
+\hline
+$a \bmod 8$ & $\mathrm{idx} = 0$ & $\mathrm{idx} = 1$ & $\mathrm{idx} = 2$ & $\mathrm{idx} = 3$ & Simetría exacta en $\mathbb{F}_{191}$ \\
+\hline
+$0$ & $128$ & $183$ & $8$ & $63$ & Antipodal ($w_3 = \overline{w_0}$, $w_2 = \overline{w_1}$) \\
+$1$ & $59$ & $84$ & $133$ & $39$ & Palindrómica con $a = 7$ \\
+$2$ & $114$ & $45$ & $162$ & $152$ & Palindrómica con $a = 6$ \\
+$3$ & $114$ & $120$ & $143$ & $128$ & Palindrómica con $a = 5$ \\
+$4$ & $59$ & $117$ & $117$ & $59$ & Autopalindrómica ($h_5^4 = -i$) \\
+$5$ & $128$ & $143$ & $120$ & $114$ & Palindrómica con $a = 3$ \\
+$6$ & $152$ & $162$ & $45$ & $114$ & Palindrómica con $a = 2$ \\
+$7$ & $39$ & $133$ & $84$ & $59$ & Palindrómica con $a = 1$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Tabla completa de las $32$ partes imaginarias $\mathrm{fila3761}(a, \mathrm{idx}) = \operatorname{Im}(h_5^a \cdot w_{\mathrm{idx}}) \in \mathbb{F}_{191}$.}
+\end{center}
+
+Para el Motor~3 (\path{extension_periodica_todo_a_433}), dado cualquier $a \in \mathbb{N}$, escribimos $a = 8 q + r$ con $r = a \bmod 8 \in \{0, \dots, 7\}$. Por el Motor~2, $h_5^a = (-1)^q h_5^r$, de modo que las cuatro partes imaginarias asociadas a $a$ coinciden hasta signo global $(-1)^q$ con \path{fila3761} evaluada en $a' = \langle a \bmod 8 \rangle$. Al estar cuantificados arbitrariamente los signos $(s_1, s_2, s_3)$, la aplicación directa del Teorema~\#433 sobre $a'$ extiende el cierre a todo $a \in \mathbb{N}$.
+
+\section{Paso 4: Simetrías de \texttt{fila3761} y necesidad de índices distintos (Motores 4 y 5)}
+
+\noindent\textbf{Motor 4 (\path{simetria_palindromica_y_no_anulacion_433}).}
+Las $32$ entradas de \path{fila3761} son no nulas en $\mathbb{F}_{191}$. La inversión de índice $\mathrm{idx} \mapsto 3 - \mathrm{idx}$ corresponde exactamente a conjugar simultáneamente $h_{17}$ y $h_{3761}$: $(u, v) \mapsto (\bar{u}, \bar{v})$. En $a = 0$, $\operatorname{Im}(\bar{w}) = -\operatorname{Im}(w)$ produce $\mathrm{fila3761}(0, 3 - \mathrm{idx}) = -\mathrm{fila3761}(0, \mathrm{idx})$. Para $1 \le a \le 7$, como $h_5^{8 - a} = h_5^8 \cdot \overline{h_5^a} = -\overline{h_5^a}$, resulta
+\[
+  \operatorname{Im}\bigl(h_5^{8 - a} u v\bigr) = \operatorname{Im}\bigl(-\overline{h_5^a \bar{u} \bar{v}}\bigr) = \operatorname{Im}\bigl(h_5^a \bar{u} \bar{v}\bigr),
+\]
+explicando algebraicamente la simetría palindrómica exacta $\mathrm{fila3761}(8 - a, \mathrm{idx}) = \mathrm{fila3761}(a, 3 - \mathrm{idx})$ (y en particular la autopalindromía $[59, 117, 117, 59]$ en $a = 4$).
+
+En particular, para $a = 4$ se tiene $h_5^4 = (0, -1) = -i$, y para cualquier $w = (x, y) \in \mathbb{F}_{191}[i]$ se verifica $\mathrm{gm}((-i), (x, y)) = (y, -x)$, de modo que $\operatorname{Im}(h_5^4 \cdot w_{\mathrm{idx}}) = -\operatorname{Re}(w_{\mathrm{idx}})$. Como $\operatorname{Re}(w_0) = \operatorname{Re}(w_3) = 132$ y $\operatorname{Re}(w_1) = \operatorname{Re}(w_2) = 74$, resulta inmediatamente:
+\begin{align*}
+  \mathrm{fila3761}(4, 0) = \mathrm{fila3761}(4, 3) &= -132 \equiv 59 \pmod{191}, \\
+  \mathrm{fila3761}(4, 1) = \mathrm{fila3761}(4, 2) &= -74 \equiv 117 \pmod{191}.
+\end{align*}
+Esto explica algebraicamente la estructura autopalindrómica $[59, 117, 117, 59]$ de la fila $a = 4$ sin necesidad de cálculo por fuerza bruta.
+
+\medskip
+\noindent\textbf{Motor 5 (\path{necesidad_indices_distintos_433}).}
+Precisamente en la fila autopalindrómica $a = 4$, se tiene $\mathrm{fila3761}(4, 0) = \mathrm{fila3761}(4, 3) = 59$. Si relajamos la hipótesis $i \neq l$ tomando $i = l = 0$, $j = 3$, $s_1 = s_2 = s_3 = \mathrm{true}$ y $d = 0$, obtenemos $v_1 = v_2 = v_3 = 59$, que satisface trivialmente $v_2 = v_1 - 0$ y $v_3 = v_1 + 0$ en $\mathbb{F}_{191}$. Esto prueba que la condición de tres índices distintos es estrictamente necesaria.
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Todos los pasos anteriores están certificados en Lean~4.36.0 + Mathlib en compilación en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item Extracto puro \path{Teorema433CierreCGe3Familia3761Mod191.lean} (de \path{FORMAL_N3/Codigo05_Familias_3761_7853_10133_Bloque1.lean}): certifica \path{cierre_c_ge_3_familia_3761_mod191} (\path{EXIT_CODE_1 = 0}).
+  \item Objetivo Lake \path{Teorema433CierreCGe3Familia3761Mod191Verificado.lean}: certifica los cinco motores estructurales y \path{teorema_433_maestro} (\path{EXIT_CODE_2 = 0}).
+\end{itemize}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{6.2cm}|p{2.0cm}|p{6.6cm}|}
+\hline
+Declaración en Lean 4 & Paso & Axiomas reportados por \path{#print axioms} \\
+\hline
+\path{cierre_c_ge_3_familia_3761_mod191} & Paso 3 & \path{[propext, Quot.sound]} \\
+\path{puente_gaussiano_y_tabla_3761_433} & Paso 1 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{orden_16_y_simetria_antipodal_h5_433} & Paso 2 & \path{[propext, Quot.sound]} \\
+\path{extension_periodica_todo_a_433} & Paso 3 & \path{[propext, Quot.sound]} \\
+\path{simetria_palindromica_y_no_anulacion_433} & Paso 4 & \path{[propext, Quot.sound]} \\
+\path{necesidad_indices_distintos_433} & Paso 4 & \path{[propext, Quot.sound]} \\
+\path{teorema_433_maestro} & Pasos 1--4 & \path{[propext, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Auditoría formal de declaraciones y axiomas del paquete del Teorema~\#433 ($0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide}).}
+\end{center}
+
+\noindent\textbf{Cierre explícito de alcance.} Quedan certificados incondicionalmente el Teorema~\#433 (\path{cierre_c_ge_3_familia_3761_mod191}), el puente gaussiano en $\mathbb{F}_{191}[i]$, el orden exacto $16$ de $h_5$, la extensión periódica a todo $a \in \mathbb{N}$, las simetrías de \path{fila3761} y la necesidad de índices distintos. El cierre de $c \le 2$ en $L = 5^a \cdot 17 \cdot 3761$, del Nivel~3 ($N_3$) global y del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanece fuera del alcance de este teorema individual.
+
+\end{document}
